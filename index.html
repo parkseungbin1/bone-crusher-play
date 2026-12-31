@@ -129,6 +129,14 @@
       .scan{padding:10px 13px 15px}#jump{margin:7px auto}
     }
   </style>
+  <script>
+    // 유니티 6000.7.0f1의 터치 입력 오류 28227. 이 문서에서만 엔진의 기본 호환 경로를 사용한다.
+    // 브라우저 원본에 덮어쓰지 않는다. 엔진 교체 때 터치·손떼기·두 손가락 검사를 거쳐 제거한다.
+    const WebAssembly = window.WebAssembly && Object.create(window.WebAssembly, {
+      promising: {value: undefined, writable: true, configurable: true},
+      Suspending: {value: undefined, writable: true, configurable: true}
+    });
+  </script>
 </head>
 <body>
   <main id="unity-fullscreen-container">
@@ -214,7 +222,7 @@
   <button id="wide" hidden>넓게 보기</button>
   <script>
     const q = id=>document.getElementById(id);
-    const version = "20261231041426";
+    const version = "20261231063930";
     const file = suffix=>"Build/BoneCrusher_Web."+suffix+"?v="+version;
     const canvas = q("unity-canvas");
     const cover = q("cover");
@@ -258,7 +266,7 @@
       try{
         const config={
           dataUrl:file("data.unityweb"),frameworkUrl:file("framework.js.unityweb"),codeUrl:file("wasm.unityweb"),
-          streamingAssetsUrl:"StreamingAssets",companyName:"DefaultCompany",productName:"본 크러셔",productVersion:"0.30.0",
+          streamingAssetsUrl:"StreamingAssets",companyName:"DefaultCompany",productName:"본 크러셔",productVersion:"0.32.1",
           fullscreenElementID:"unity-fullscreen-container",devicePixelRatio:Math.min(2,window.devicePixelRatio||1),
           autoSyncPersistentDataPath:true,
           showBanner:(message,t)=>{if(t==="error"){console.error(message);errorNotice()}else console.warn(message)}
