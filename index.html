@@ -193,7 +193,7 @@
       </div>
       <h1>본 크러셔</h1><div class="sub">오리 기사의 모험</div>
       <div class="meter" aria-hidden="true"><div class="channel"><div id="bar"></div></div></div>
-      <div id="status">숲으로 가는 길을 여는 중…</div>
+      <div id="status" role="status" aria-atomic="true">숲으로 가는 길을 여는 중…</div>
       <button id="retry" hidden>다시 열기</button>
       <div id="hint"><b>모험 길잡이</b><span id="tip">화면을 끌어 이동하세요. 공격은 자동입니다.</span></div>
     </div>
@@ -222,7 +222,7 @@
   <button id="wide" hidden>넓게 보기</button>
   <script>
     const q = id=>document.getElementById(id);
-    const version = "20270101031729";
+    const version = "20270101072011";
     const file = suffix=>"Build/BoneCrusher_Web."+suffix+"?v="+version;
     const canvas = q("unity-canvas");
     const cover = q("cover");
@@ -234,9 +234,9 @@
       p.style.cssText="top:"+(i*29.2%90+4)+"%;left:"+(i*43.2%94+3)+"%;width:"+size+"px;height:"+size+"px;animation-duration:"+(2.6+i%4)+"s;animation-delay:-"+(i%7)+"s";
       embers.appendChild(p);
     }
-    const tips=["화면을 끌어 이동하세요. 공격은 자동입니다.","톱니바퀴에서 배경음악과 효과음을 조절해 보세요.","별의 전당에서 영웅과 장비를 소환해 보세요.","스킬을 배운 다음 판에도 계속 쓸 수 있어요.","위쪽 판 번호를 누르면 모험 지도가 열립니다.","보스가 공격을 준비하면 민트색 화살표를 따라 피하세요."];
+    const tips=["화면을 끌어 이동하세요. 공격은 자동입니다.","보물 너구리에게 닿으면 별칼날을 얻어요.","빨간 원이 차오르기 전에 밖으로 피하세요.","톱니바퀴에서 음악과 효과음을 조절할 수 있어요.","별의 전당에서 영웅과 장비를 소환해 보세요.","스킬을 배운 다음 판에도 계속 쓸 수 있어요.","위쪽 판 번호를 누르면 모험 지도가 열립니다.","보스가 공격을 준비하면 민트색 화살표를 따라 피하세요."];
     let tip=0;
-    const rotateTips=setInterval(()=>{tip=(tip+1)%tips.length;q("tip").textContent=tips[tip]},4400);
+    let rotateTips,progress=0;
     let failed = false;
     function errorNotice(){
       failed=true;clearInterval(rotateTips);q("hint").hidden=true;
@@ -266,21 +266,26 @@
       try{
         const config={
           dataUrl:file("data.unityweb"),frameworkUrl:file("framework.js.unityweb"),codeUrl:file("wasm.unityweb"),
-          streamingAssetsUrl:"StreamingAssets",companyName:"DefaultCompany",productName:"본 크러셔",productVersion:"0.38.0",
+          streamingAssetsUrl:"StreamingAssets",companyName:"DefaultCompany",productName:"본 크러셔",productVersion:"0.39.0",
           fullscreenElementID:"unity-fullscreen-container",devicePixelRatio:Math.min(2,window.devicePixelRatio||1),
           autoSyncPersistentDataPath:true,
           showBanner:(message,t)=>{if(t==="error"){console.error(message);errorNotice()}else console.warn(message)}
         };
         await createUnityInstance(canvas,config,p=>{
           if(failed)return;
-          const v=Math.min(.99,Math.max(.01,p));
-          q("bar").style.transform="scaleX("+v+")";
-          statusLine.textContent=(v>.88?"전투를 준비하는 중":"모험을 불러오는 중")+"  "+Math.floor(100*v)+"%";
+          // 전송 후 그림과 소리를 펼치는 동안에는 가짜 남은 시간을 표시하지 않는다.
+          const v=progress=Math.max(progress,Math.min(1,p));
+          q("bar").style.transform="scaleX("+Math.max(.01,v)+")";
+          const phase=v>=.9?"그림과 소리를 준비하는 중…":
+                      v>0?"모험 자료 받는 중  "+Math.floor(100*v)+"%":"숲으로 가는 길을 여는 중…";
+          if(statusLine.textContent!==phase)statusLine.textContent=phase;
         });
         if(failed)return;
         clearInterval(rotateTips);q("bar").style.transform="scaleX(1)";
         cover.classList.add("hidden");
-        cover.addEventListener("transitionend",()=>{ if(!failed)cover.hidden=true },{once:true});
+        const hide=()=>{if(!failed)cover.hidden=true};
+        cover.addEventListener("transitionend",hide,{once:true});
+        setTimeout(hide,950);
         q("wide").hidden=false;
         canvas.focus();
       }catch(e){console.error(e);errorNotice()}
@@ -292,6 +297,7 @@
     function launch(){
       if(loaded)return;
       loaded=true;
+      rotateTips=setInterval(()=>{tip=(tip+1)%tips.length;q("tip").textContent=tips[tip]},4100);
       document.body.appendChild(loader);
     }
     function closeInvite(){
