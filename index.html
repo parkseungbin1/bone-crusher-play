@@ -222,7 +222,7 @@
   <button id="wide" hidden>넓게 보기</button>
   <script>
     const q = id=>document.getElementById(id);
-    const version = "20270101010909";
+    const version = "20270101014014";
     const file = suffix=>"Build/BoneCrusher_Web."+suffix+"?v="+version;
     const canvas = q("unity-canvas");
     const cover = q("cover");
@@ -266,7 +266,7 @@
       try{
         const config={
           dataUrl:file("data.unityweb"),frameworkUrl:file("framework.js.unityweb"),codeUrl:file("wasm.unityweb"),
-          streamingAssetsUrl:"StreamingAssets",companyName:"DefaultCompany",productName:"본 크러셔",productVersion:"0.35.0",
+          streamingAssetsUrl:"StreamingAssets",companyName:"DefaultCompany",productName:"본 크러셔",productVersion:"0.36.0",
           fullscreenElementID:"unity-fullscreen-container",devicePixelRatio:Math.min(2,window.devicePixelRatio||1),
           autoSyncPersistentDataPath:true,
           showBanner:(message,t)=>{if(t==="error"){console.error(message);errorNotice()}else console.warn(message)}
